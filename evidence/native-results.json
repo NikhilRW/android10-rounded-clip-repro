@@ -1,0 +1,64 @@
+{
+  "api": 29,
+  "density_dpi": 440,
+  "size": "1080x2280",
+  "pixel_aligned_header": true,
+  "results": {
+    "baseline": {
+      "sample_rgb": [
+        255,
+        0,
+        0
+      ],
+      "red_card_visible": true
+    },
+    "noClip": {
+      "sample_rgb": [
+        255,
+        255,
+        255
+      ],
+      "red_card_visible": false
+    },
+    "partialCover": {
+      "sample_rgb": [
+        255,
+        255,
+        255
+      ],
+      "red_card_visible": false
+    },
+    "shaderCover": {
+      "sample_rgb": [
+        255,
+        255,
+        255
+      ],
+      "red_card_visible": false
+    },
+    "header92": {
+      "sample_rgb": [
+        255,
+        255,
+        255
+      ],
+      "red_card_visible": false
+    },
+    "header94": {
+      "sample_rgb": [
+        255,
+        0,
+        0
+      ],
+      "red_card_visible": true
+    },
+    "layer": {
+      "sample_rgb": [
+        255,
+        255,
+        255
+      ],
+      "red_card_visible": false
+    }
+  }
+}

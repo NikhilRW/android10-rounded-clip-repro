@@ -1,0 +1,2 @@
+Framework-only Java app: assembleDebug passed. Tested on API 29 x86, 1080x2280, 440 dpi.
+Modes captured independently on cold Activity restarts; center sample coordinates (500,600).

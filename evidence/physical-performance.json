@@ -1,0 +1,77 @@
+{
+  "environment": {
+    "sdk": "29",
+    "abi": "arm64-v8a",
+    "density": "Physical density: 440\n",
+    "size": "Physical size: 1080x2340\n",
+    "trials": 3
+  },
+  "medians": {
+    "baseline": {
+      "p50": 16,
+      "p90": 25,
+      "p99": 44,
+      "janky_percent": 15.76
+    },
+    "final": {
+      "p50": 19,
+      "p90": 28,
+      "p99": 46,
+      "janky_percent": 33.95
+    }
+  },
+  "trials": {
+    "baseline": [
+      {
+        "frames": 697,
+        "janky_percent": 23.39,
+        "p50": 17,
+        "p90": 25,
+        "p99": 46,
+        "measurement_seconds": 12.205
+      },
+      {
+        "frames": 698,
+        "janky_percent": 15.76,
+        "p50": 16,
+        "p90": 25,
+        "p99": 44,
+        "measurement_seconds": 12.172
+      },
+      {
+        "frames": 704,
+        "janky_percent": 9.52,
+        "p50": 16,
+        "p90": 21,
+        "p99": 42,
+        "measurement_seconds": 12.214
+      }
+    ],
+    "final": [
+      {
+        "frames": 703,
+        "janky_percent": 51.21,
+        "p50": 22,
+        "p90": 28,
+        "p99": 44,
+        "measurement_seconds": 12.196
+      },
+      {
+        "frames": 700,
+        "janky_percent": 31.57,
+        "p50": 18,
+        "p90": 27,
+        "p99": 46,
+        "measurement_seconds": 12.205
+      },
+      {
+        "frames": 701,
+        "janky_percent": 33.95,
+        "p50": 19,
+        "p90": 28,
+        "p99": 46,
+        "measurement_seconds": 12.197
+      }
+    ]
+  }
+}
