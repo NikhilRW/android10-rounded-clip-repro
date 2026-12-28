@@ -1,91 +1,32 @@
-# Physical Android 10 benchmark
+# React Native phone benchmark harness
 
-This local diagnostic compares unmodified React Native at `487484e8c8` with
-the current rounded-overflow workaround. It is not part of the proposed upstream fix.
-It uses the already configured `D:\nitroimg` app, linked to this checkout for both
-JavaScript and native code. Python 3, Node, adb, Java and the Android build tools
-must be available. No additional Python packages are required.
+This harness benchmarks the RN workaround, not the native-only application in this repository. It requires the previously configured `nitroimg` debug host (package `com.nitroimg`) linked to the React Native source checkout in both Gradle and Metro. It is not a generic CLI for arbitrary RN apps.
 
-1. Enable USB debugging on a **physical Android 10 / API 29** phone, connect it,
-   and accept the USB debugging prompt. Android 9 or 11 will not exercise this
-   API-29-only workaround; the script refuses those devices.
-2. Keep the phone unlocked and in portrait orientation. Stop other builds and
-   avoid interacting with the phone during measurement. Keep charging and power
-   conditions consistent. Do not edit the three React Native production files
-   or `App.tsx` while this script runs.
-3. From the React Native repository root, run:
+Python 3, Node, adb, JDK 17+ and Android SDK/NDK are required. Connect an unlocked physical Android 10/API 29 phone with USB debugging enabled. Keep it in portrait orientation and do not interact during measurement.
 
-   ```powershell
-   adb devices
-   python local-tests/rounded-overflow/benchmark.py --serial YOUR_PHONE_SERIAL
-   ```
-
-An emulator can remain connected: the script uses `adb -s YOUR_PHONE_SERIAL`
-for every device operation. With exactly one physical phone, `--serial` is optional.
-
-The script builds **both APKs for the phone's CPU architecture**, before measuring.
-The existing x86 emulator APKs cannot be installed on an ARM phone. The first
-native build can take several minutes and may download dependencies.
-
-For more trials or a longer pause between measurements:
+From this repository:
 
 ```powershell
-python local-tests/rounded-overflow/benchmark.py --serial YOUR_PHONE_SERIAL --trials 5 --cooldown 30
+python benchmark/benchmark.py --rn-root D:/RN_Practice/open_source/react-native --app D:/nitroimg --serial YOUR_PHONE_SERIAL
 ```
 
-The default is 3 trials per build with alternating build order, a 15-second
-cooldown before each trial, a five-second animation warmup, and 12 seconds of
-alternating in-app smooth scrolling. Sixty bordered rounded cards are mounted and animated using
-the native driver. The visible card count depends on the phone's dimensions.
-Density is recorded but not changed.
+Always pass the actual RN checkout using `--rn-root`; omitting it uses the current directory. The host's settings.gradle and metro.config.js must reference that checkout. The script builds baseline and final APKs for the selected phone ABI. Baseline defaults to `487484e8c8`; final uses the three currently modified production Kotlin files. It backs up and temporarily substitutes those three files to build baseline, restores them in finally, then temporarily mounts the 60-card benchmark in App.tsx.
 
-The app calls `ScrollView.scrollTo()` itself. ADB input injection is not used,
-so OEM restrictions on `INJECT_EVENTS` do not prevent measurement. The script
-checks that a native scroll event actually occurred before starting a trial.
-Use `--cycles 20` for a longer measurement. Because this scrolling method differs
-from the earlier emulator experiment's injected gestures, compare baseline and
-final within this script's new runs rather than comparing absolute numbers to
-the old emulator table.
+In-app scrollTo provides alternating native smooth scrolling every second; no INJECT_EVENTS permission is needed. Card transforms use the native animation driver. The script waits for an actual native scroll event before measuring. It alternates build order, runs 3 trials per build, cools down for 15 seconds before each trial and warms animation for five seconds. Use `--trials 5 --cooldown 30 --cycles 20` for longer runs. Avoid source edits or other builds during measurement.
 
-The script temporarily replaces three production files with the baseline
-versions **only while building the baseline APK**, restores their exact local
-contents in `finally`, and temporarily replaces `nitroimg/App.tsx` with the
-benchmark. Recovery copies, APKs, build logs, battery temperatures, raw
-`dumpsys gfxinfo framestats`, individual trial results and the final table are
-saved under `D:\nitroimg\.inspection\physical-rounded-TIMESTAMP`.
-On normal completion the original app code is restored and the final patched
-APK is left installed. Metro stays running on port 8084 for the original app;
-its PID and log path are printed. If interrupted during a build, source
-restoration runs, but the previously installed phone APK may remain unchanged.
-
-Example output (illustrative values, not a phone measurement):
-
-```text
-| Median across trials | Baseline | Final patch |
-|---|---:|---:|
-| Typical frame time, p50 | 23 ms | 24 ms |
-| p90 | 25 ms | 26 ms |
-| p99 | 30 ms | 31 ms |
-```
-
-The table uses the median of each trial's reported percentile, matching our
-emulator report. It does not pool all frames into a single percentile. Lower
-times are better. A saturated jank percentage triggers a warning. Sequential
-debug-build samples do not establish statistical significance or guarantee
-production performance; inspect the individual trials and temperature logs.
-
-To reuse an APK pair previously built for this phone, instead of rebuilding:
+For a previously built APK pair matching this phone:
 
 ```powershell
-python local-tests/rounded-overflow/benchmark.py --serial YOUR_PHONE_SERIAL --baseline-apk D:/path/baseline.apk --final-apk D:/path/final.apk
+python benchmark/benchmark.py --rn-root D:/RN_Practice/open_source/react-native --app D:/nitroimg --serial YOUR_PHONE_SERIAL --baseline-apk D:/path/baseline.apk --final-apk D:/path/final.apk
 ```
 
-Both APKs must use package `com.nitroimg`, be debug builds from this experiment,
-and match the phone's architecture. The script rejects identical APK hashes.
+Results are saved under the host's `.inspection/physical-rounded-TIMESTAMP`: APKs, recovery backups, logs, battery temperatures, raw gfxinfo framestats, individual measurements, results.json and the median table results.md. On success the original app is restored, the patched runtime remains installed, and Metro remains on port 8084 (PID printed). If interrupted during a build the previously installed APK can remain unchanged; source restoration still runs. Stop Metro manually when finished.
 
-Local checks that do not need a phone:
+The table uses medians of trial percentiles, not percentiles pooled over all frames. These are sequential debug-build samples; they do not establish statistical significance. The visible card count depends on device dimensions. Saturated jank produces a warning. Physical and earlier emulator runs used different scrolling methods, so compare baseline versus final within each experiment.
+
+Checks without a device:
 
 ```powershell
-python local-tests/rounded-overflow/benchmark.py --help
-python local-tests/rounded-overflow/benchmark.py --self-test
+python benchmark/benchmark.py --self-test
+python benchmark/benchmark.py --help
 ```

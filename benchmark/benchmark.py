@@ -111,7 +111,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--app', type=Path, default=Path('D:/nitroimg'))
-    parser.add_argument('--rn-root', type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument('--rn-root', type=Path, default=None)
     parser.add_argument('--serial', help='Physical device serial from adb devices')
     parser.add_argument('--baseline-ref', default='487484e8c8')
     parser.add_argument('--baseline-apk', type=Path)
@@ -132,7 +132,7 @@ def main():
         parser.error('Use at least 3 trials, 4 scrolling cycles, and a nonnegative cooldown.')
     if bool(args.baseline_apk) != bool(args.final_apk):
         parser.error('Supply both APK arguments or neither (build both automatically).')
-    app, rn = args.app.resolve(), args.rn_root.resolve()
+    app, rn = args.app.resolve(), (args.rn_root or Path.cwd()).resolve()
     if not (app / 'App.tsx').is_file():
         parser.error(f'App.tsx not found in {app}')
     checkout_path = str(rn).replace('\\', '/')

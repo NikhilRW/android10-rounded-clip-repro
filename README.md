@@ -4,6 +4,8 @@ A small **Android-framework-only** reproduction of React Native [#61237](https:/
 
 Expected: only �Second screen (native Canvas)� on white. On the affected API 29 renderer, the earlier red card and its text remain visible over the later full-surface white rectangle. The source deliberately draws the white cover after the red card and restores the rounded clip before drawing that cover.
 
+Related implementation: [React Native draft PR #61373](https://github.com/react/react-native/pull/61373). It remains a draft because the physical stress benchmark shows a performance regression.
+
 ## Build and reproduce
 
 Requirements: JDK 17+, Android SDK platform 37, and an Android 10/API 29 emulator or phone. Gradle 9.4.1 and Android Gradle Plugin 9.2.1 are pinned. Put `sdk.dir=/path/to/Android/Sdk` in untracked `local.properties`, or configure `ANDROID_HOME`.
