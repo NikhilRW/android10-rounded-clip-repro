@@ -120,3 +120,7 @@ Both emulator builds were approximately 100% janky, so percentages were saturate
 The [benchmark harness](benchmark/README.md) targets the existing main-linked `nitroimg` host, not this native-only APK. Pass `--rn-root /path/to/react-native --app /path/to/nitroimg` when using it outside the original workspace. It builds baseline/final APKs, records raw gfxinfo results, and restores the local source. The native-only app above needs no RN checkout.
 
 The RN workaround should remain under review while performance and alternative approaches are evaluated. No system Skia replacement is supplied here.
+
+## Authorship
+
+This contribution was written by Codex. I, Nikhil (@NikhilRW), take full responsibility for the submitted code and documentation.
